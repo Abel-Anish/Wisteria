@@ -566,6 +566,28 @@ Optional (for WisChat, structured medical document extraction, and clinical insi
    flutter run -d windows
    ```
 
+   Wisteria includes default public Wisteria Cloud (Supabase) client configuration (`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` only — never secret keys, `service_role` keys, database passwords, or credentials), so cloud features are available without external configuration files or `--dart-define` flags.
+
+   Wisteria remains offline-first: internet connectivity is not required to launch or use an existing local workspace, and cloud synchronization is manual-only.
+
+   **Optional configuration overrides (development / custom projects):**
+
+   Developers can override the bundled defaults at build time using `--dart-define` or `--dart-define-from-file`:
+
+   ```powershell
+   # Copy config/supabase.example.json to config/supabase.local.json (gitignored)
+   # and edit the public project URL and publishable key, then run:
+   flutter run -d windows --dart-define-from-file=config/supabase.local.json
+   ```
+
+   Or override individual values:
+
+   ```powershell
+   flutter run -d windows --dart-define=SUPABASE_URL=https://<project-ref>.supabase.co --dart-define=SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
+   ```
+
+   If `SUPABASE_PUBLISHABLE_KEY` is omitted, a legacy `SUPABASE_ANON_KEY` passed via `--dart-define` is still honored as an override. `config/supabase.local.json` remains excluded in `.gitignore`.
+
 6. **Optional: start local Ollama service**
 
    ```powershell
