@@ -241,6 +241,17 @@ void main() {
     expect(valid.isConfigured, isTrue);
   });
 
+  test('SupabaseConfig.fromEnvironment enables valid public defaults without dart-defines', () {
+    final cfg = SupabaseConfig.fromEnvironment();
+    expect(cfg.isConfigured, isTrue);
+    expect(cfg.unavailableReason, isNull);
+    expect(cfg.url, SupabaseConfig.defaultUrl);
+    expect(cfg.publishableKey, SupabaseConfig.defaultPublishableKey);
+    expect(cfg.usedLegacyAnonKey, isFalse);
+    expect(cfg.url, startsWith('https://'));
+    expect(cfg.publishableKey, startsWith('sb_publishable_'));
+  });
+
   test('SecureSupabaseLocalStorage stores session tokens inside SecureKvStore', () async {
     final store = InMemorySecureKvStore();
     final local = SecureSupabaseLocalStorage(store: store);

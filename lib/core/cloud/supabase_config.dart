@@ -1,6 +1,9 @@
-/// Build-time configuration for optional Wisteria Cloud (Supabase) integration.
+/// Client configuration for Wisteria Cloud (Supabase) integration.
 ///
-/// Provide values via `--dart-define-from-file=config/supabase.local.json`:
+/// Public default values (`SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY`) are
+/// bundled so `flutter run -d windows` works out of the box with no external
+/// configuration file. Developers may optionally override them at build time
+/// via `--dart-define` or `--dart-define-from-file=config/supabase.local.json`:
 /// ```json
 /// {
 ///   "SUPABASE_URL": "https://<project-ref>.supabase.co",
@@ -8,9 +11,16 @@
 /// }
 /// ```
 /// Never embed `service_role`, `sb_secret_`, or database passwords in the
-/// Flutter application. If configuration is missing or invalid, Wisteria
+/// Flutter application. If configuration is invalid or offline, Wisteria
 /// continues running completely offline.
 class SupabaseConfig {
+  /// Default public Supabase project URL for Wisteria Cloud.
+  static const String defaultUrl = 'https://xcyezpnlnrixqtqjqfvb.supabase.co';
+
+  /// Default public Supabase publishable key for Wisteria Cloud.
+  static const String defaultPublishableKey =
+      'sb_publishable_6kezImMCN_teSNsmxwEJnQ_moUcyVyZ';
+
   final String url;
   final String publishableKey;
   final bool usedLegacyAnonKey;
@@ -27,15 +37,25 @@ class SupabaseConfig {
   );
   static const String _envAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
+  /// Resolves configuration from compile-time `--dart-define` values, falling
+  /// back to the bundled public defaults when omitted or empty.
   factory SupabaseConfig.fromEnvironment() {
-    final usePublishable = _envPublishableKey.trim().isNotEmpty;
-    final key = usePublishable
-        ? _envPublishableKey.trim()
-        : _envAnonKey.trim();
+    final envUrl = _envUrl.trim();
+    final envPublishableKey = _envPublishableKey.trim();
+    final envAnonKey = _envAnonKey.trim();
+
+    final hasEnvPublishable = envPublishableKey.isNotEmpty;
+    final hasEnvAnon = !hasEnvPublishable && envAnonKey.isNotEmpty;
+
+    final url = envUrl.isNotEmpty ? envUrl : defaultUrl;
+    final key = hasEnvPublishable
+        ? envPublishableKey
+        : (hasEnvAnon ? envAnonKey : defaultPublishableKey);
+
     return SupabaseConfig(
-      url: _envUrl.trim(),
+      url: url,
       publishableKey: key,
-      usedLegacyAnonKey: !usePublishable && key.isNotEmpty,
+      usedLegacyAnonKey: hasEnvAnon,
     );
   }
 
@@ -45,7 +65,7 @@ class SupabaseConfig {
     final hasUrl = url.isNotEmpty;
     final hasKey = publishableKey.isNotEmpty;
     if (!hasUrl && !hasKey) {
-      return 'Cloud configuration is missing: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY were not provided at build time. Launch with --dart-define-from-file=config/supabase.local.json. Offline mode remains fully available.';
+      return 'Cloud configuration is missing: SUPABASE_URL and SUPABASE_PUBLISHABLE_KEY are empty. Verify defaults or pass --dart-define-from-file=config/supabase.local.json. Offline mode remains fully available.';
     }
     if (!hasUrl) {
       return 'Cloud configuration is incomplete: SUPABASE_URL is missing or empty. Offline mode remains fully available.';
